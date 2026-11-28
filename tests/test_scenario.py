@@ -22,9 +22,11 @@ def test_health_ok():
 
 
 def test_api_login_seed_admin():
+    csrf = client.get("/api/auth/csrf").json()["csrf_token"]
     r = client.post(
         "/api/auth/login",
         json={"email": "admin@example.com", "password": "admin-dev"},
+        headers={"X-CSRF-Token": csrf},
     )
     assert r.status_code == 200
     assert r.json()["user"]["role"] == "admin"

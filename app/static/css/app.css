@@ -472,7 +472,8 @@ a {
 
 .app-topbar { flex-wrap: wrap; }
 .nav-user { font-size: 0.82rem; color: var(--brand-muted); overflow-wrap: anywhere; }
-.nav-logout { border: 1px solid var(--border); border-radius: var(--brand-radius); padding: 0.5rem 0.8rem; }
+.nav-logout { border: 1px solid var(--border); border-radius: var(--brand-radius); padding: 0.5rem 0.8rem; background: transparent; color: var(--brand-sidebar-text); font: inherit; }
+.nav-logout:hover { color: var(--brand-accent); }
 .app-main { max-width: 1180px; animation: none; }
 .app-footer { text-align: center; font-size: 0.85rem; color: var(--brand-muted); padding: 1.5rem; }
 

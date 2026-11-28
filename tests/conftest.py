@@ -1,8 +1,10 @@
 import pytest
 from sqlalchemy.pool import StaticPool
 from sqlmodel import Session, SQLModel, create_engine
+from starlette.middleware.sessions import SessionMiddleware
 
 import app.models  # noqa: F401
+from app.config import get_settings
 from app.database import get_session
 from app.models.user import User
 from app.utilities.security import create_access_token
@@ -26,6 +28,8 @@ def api_auth(test_session):
     engine = test_session.get_bind()
 
     def install(app):
+        app.add_middleware(SessionMiddleware, secret_key=get_settings().secret_key)
+
         def override_get_session():
             with Session(engine) as session:
                 yield session

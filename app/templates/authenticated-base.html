@@ -8,7 +8,10 @@
       <a class="is-active" href="{{ url_for('admin_home_view') if user.role == 'admin' else url_for('user_home_view') }}">Dashboard</a>
       <button class="theme-toggle" type="button" data-theme-toggle>dark mode</button>
       <span class="nav-user">{{ user.username | e }} · {{ user.role | e }}</span>
-      <a class="nav-logout" href="{{ url_for('logout') }}">Sign out</a>
+      <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token(request) | e }}">
+        <button class="nav-logout" type="submit">Sign out</button>
+      </form>
     </nav>
   </header>
   <main class="app-main">

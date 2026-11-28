@@ -9,7 +9,7 @@
     <p>Review employer listings and publish approved opportunities.</p>
   </section>
   <div id="board-message" role="status" aria-live="polite" hidden></div>
-  <nav class="section-nav" aria-label="Dashboard sections"><a href="#pending">Pending review</a><a href="#published">Published jobs</a></nav>
+  <nav class="section-nav" aria-label="Dashboard sections"><a href="#pending">Pending review</a><a href="#published">Published jobs</a><a href="#account-roles">Account roles</a></nav>
   <section class="board-section" id="pending">
     <div class="section-heading"><div><h2>Pending listings</h2><p>Approve or reject listings submitted by employers.</p></div><button id="refresh-admin" class="board-button secondary" type="button">Refresh</button></div>
     <div id="pending-list" class="card-grid"></div>
@@ -17,6 +17,10 @@
   <section class="board-section" id="published">
     <div class="section-heading"><div><h2>Published jobs</h2><p>View live listings and export applicant packages for forwarding.</p></div></div>
     <div id="published-list" class="card-grid"></div>
+  </section>
+  <section class="board-section" id="account-roles">
+    <div class="section-heading"><div><h2>Assign account roles</h2><p>Verify each user's details before assigning access. Only DCIT graduates can apply and subscribe to alerts. Assigned roles cannot be changed here.</p></div></div>
+    <div id="unassigned-list" class="card-grid"></div>
   </section>
 </div>
 {% endblock %}

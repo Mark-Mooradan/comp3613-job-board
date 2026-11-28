@@ -4,12 +4,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.dependencies.auth import AuthDep
 from app.services import applications, listings
 from app.services import board_auth as auth
+from app.utilities.csrf import get_csrf_token, rotate_csrf_token
 from app.utilities.security import access_token_cookie_kwargs, create_access_token
 
 router = APIRouter(tags=["job-board"])
@@ -45,26 +46,40 @@ class TransitionBody(BaseModel):
     action: str = Field(description="mark_reviewed | shortlist | reject | hire")
 
 
+@router.get("/auth/csrf")
+def csrf_token(request: Request, response: Response) -> dict[str, str]:
+    response.headers["Cache-Control"] = "no-store"
+    return {"csrf_token": get_csrf_token(request)}
+
+
 @router.post("/auth/login")
-def login(body: LoginBody, response: Response) -> dict[str, Any]:
+def login(body: LoginBody, request: Request, response: Response) -> dict[str, Any]:
     user = auth.login(body.email, body.password)
     if not user:
-        raise HTTPException(status_code=401, detail="invalid credentials")
+        raise HTTPException(
+            status_code=401,
+            detail="invalid credentials",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    request.session.clear()
+    token = rotate_csrf_token(request)
     response.set_cookie(
         key="access_token",
-        value=create_access_token(
-            {"sub": str(user["id"]), "role": user["role"]}
-        ),
+        value=create_access_token({"sub": str(user["id"]), "role": user["role"]}),
         **access_token_cookie_kwargs(),
     )
-    return {"user": user}
+    return {"user": user, "csrf_token": token}
 
 
 @router.post("/graduates/subscribe")
 def subscribe(actor: AuthDep) -> dict[str, Any]:
     result = listings.subscribe(actor.id)
     if not result.get("ok"):
-        status_code = 403 if result.get("error") == "graduates only" else 400
+        status_code = (
+            403
+            if result.get("error") in {"graduates only", "programme not eligible"}
+            else 400
+        )
         raise HTTPException(status_code=status_code, detail=result.get("error"))
     return result
 
@@ -115,7 +130,9 @@ def employer_listings(actor: AuthDep) -> dict[str, Any]:
 
 
 @router.put("/employer/listings/{listing_id}")
-def update_listing(listing_id: int, body: ListingBody, actor: AuthDep) -> dict[str, Any]:
+def update_listing(
+    listing_id: int, body: ListingBody, actor: AuthDep
+) -> dict[str, Any]:
     result = listings.update_listing(
         actor.id,
         listing_id,
@@ -211,10 +228,10 @@ def export(listing_id: int, actor: AuthDep) -> dict[str, Any]:
 
 
 @router.post("/applications/{application_id}/transition")
-def transition(application_id: int, body: TransitionBody, actor: AuthDep) -> dict[str, Any]:
-    result = applications.transition_application(
-        actor.id, application_id, body.action
-    )
+def transition(
+    application_id: int, body: TransitionBody, actor: AuthDep
+) -> dict[str, Any]:
+    result = applications.transition_application(actor.id, application_id, body.action)
     if not result.get("ok"):
         status_code = 403 if result.get("error") == "forbidden" else 400
         raise HTTPException(status_code=status_code, detail=result.get("error"))
