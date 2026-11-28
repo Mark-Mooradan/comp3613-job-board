@@ -24,7 +24,10 @@ if (board) {
   async function api(path, method = "GET", data = {}) {
     const options = { method, credentials: "same-origin" };
     if (method !== "GET") {
-      options.headers = { "Content-Type": "application/json" };
+      options.headers = {
+        "Content-Type": "application/json",
+        "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content
+      };
       options.body = JSON.stringify(data);
     }
     const url = new URL("/api" + path, location.origin);
@@ -334,6 +337,59 @@ if (board) {
     await loadListings();
   }
 
+  async function loadUnassignedUsers() {
+    const users = await api("/users?unassigned_only=true");
+    showList("unassigned-list", users, user => {
+      const item = card(user.username, user.email);
+      const form = element("form", null, "application-form");
+      const accountRole = element("select", null, "form-select");
+      accountRole.id = "role-" + user.id;
+      for (const [value, label] of [["", "Choose a role"], ["employer", "Employer"], ["graduate", "Graduate"]]) {
+        const option = element("option", label);
+        option.value = value;
+        accountRole.append(option);
+      }
+      accountRole.required = true;
+      const roleLabel = element("label", "Verified account role", "form-label");
+      roleLabel.htmlFor = accountRole.id;
+      const programme = element("select", null, "form-select");
+      programme.id = "programme-" + user.id;
+      for (const [value, label] of [["", "Choose verified programme"], ["DCIT", "DCIT"], ["OTHER", "Other programme"]]) {
+        const option = element("option", label);
+        option.value = value;
+        programme.append(option);
+      }
+      const programmeLabel = element("label", "Verified graduate programme", "form-label");
+      programmeLabel.htmlFor = programme.id;
+      const toggleProgramme = () => {
+        const graduate = accountRole.value === "graduate";
+        programme.hidden = programmeLabel.hidden = !graduate;
+        programme.disabled = !graduate;
+        programme.required = graduate;
+      };
+      accountRole.addEventListener("change", toggleProgramme);
+      toggleProgramme();
+      const submit = element("button", "Assign role", "board-button");
+      submit.type = "submit";
+      form.append(roleLabel, accountRole, programmeLabel, programme, submit);
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+        submit.disabled = true;
+        await run(async () => {
+          await api("/users/" + user.id + "/role", "PATCH", {
+            role: accountRole.value,
+            programme: accountRole.value === "graduate" ? programme.value : null
+          });
+          await loadUnassignedUsers();
+          message("Role assigned. The user can refresh their dashboard to access it.");
+        });
+        submit.disabled = false;
+      });
+      item.append(form);
+      return item;
+    }, "No accounts are awaiting role assignment.");
+  }
+
   async function loadAdmin() {
     const pending = (await api("/admin/listings/pending")).listings;
     showList("pending-list", pending, job => {
@@ -365,6 +421,7 @@ if (board) {
       }, "secondary"));
       return item;
     }, "No active published jobs.");
+    await loadUnassignedUsers();
   }
 
   if (role === "graduate") run(startGraduate);

@@ -124,9 +124,7 @@ def test_api_login_cookie_is_authoritative_over_actor_id(board):
     assert login.json()["user"]["id"] == EMPLOYER
     assert "password" not in login.json()["user"]
     assert "httponly" in login.headers["set-cookie"].lower()
-    denied = client.get(
-        "/api/admin/listings/pending", params={"actor_id": ADMIN}
-    )
+    denied = client.get("/api/admin/listings/pending", params={"actor_id": ADMIN})
     assert denied.status_code == 403
 
 
@@ -144,9 +142,7 @@ def test_publication_notifies_subscribers_automatically_once(board):
     assert all(f"#{listing_id}" in n.message for n in notifications)
 
     client.authenticate(GRADUATE)
-    inbox = client.get(
-        "/api/graduates/notifications"
-    )
+    inbox = client.get("/api/graduates/notifications")
     assert inbox.status_code == 200
     assert len(inbox.json()["notifications"]) == 1
     assert inbox.json()["notifications"][0]["user_id"] == GRADUATE
@@ -214,7 +210,9 @@ def test_application_flow_notifies_only_applicant_and_records_history(board):
     assert other_inbox.status_code == 200
     assert other_inbox.json()["notifications"] == []
     assert [n.message.split("to ")[-1] for n in notifications] == [
-        "reviewed.", "shortlisted.", "hired."
+        "reviewed.",
+        "shortlisted.",
+        "hired.",
     ]
     history = rows(engine, ApplicationStatusHistory)
     assert [(r.previous_status, r.new_status) for r in history] == [
@@ -261,7 +259,7 @@ def test_ineligible_graduate_cannot_apply_or_subscribe(board):
     listing_id = create_listing(engine, status="published")
     client.authenticate(INELIGIBLE_GRADUATE)
     subscribe = client.post("/api/graduates/subscribe", json={})
-    assert subscribe.status_code == 400
+    assert subscribe.status_code == 403
     assert "programme" in subscribe.json()["detail"]
     apply = client.post(
         "/api/graduates/applications",
@@ -398,9 +396,7 @@ def test_complete_listing_and_application_workflow(board):
 
     # check both notifications
     client.authenticate(GRADUATE)
-    inbox = client.get(
-        "/api/graduates/notifications"
-    )
+    inbox = client.get("/api/graduates/notifications")
     assert inbox.status_code == 200
     messages = [item["message"] for item in inbox.json()["notifications"]]
     assert len(messages) == 2

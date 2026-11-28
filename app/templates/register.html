@@ -9,9 +9,10 @@
       <button class="theme-toggle" type="button" data-theme-toggle>dark mode</button>
     </div>
     <div class="brand-wordmark">HireBoard<span class="brand-dot">.</span></div>
-    <p class="auth-tagline">Create an account. Graduate and employer access requires the correct account role.</p>
+    <p class="auth-tagline">Create an account. An administrator will verify your details and assign graduate or employer access.</p>
 
     <form method="POST" action="{{ url_for('register_view') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token(request) | e }}">
       <div class="mb-3">
         <label class="form-label" for="username">Username</label>
         <input class="form-control" type="text" id="username" name="username" autocomplete="username" required autofocus>

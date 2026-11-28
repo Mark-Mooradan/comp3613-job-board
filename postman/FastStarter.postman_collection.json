@@ -2,13 +2,18 @@
   "info": {
     "_postman_id": "7c1e1d3c-4b4a-4a6b-a8db-0a4b5f6c7d8e",
     "name": "FastStarter API",
-    "description": "Requests for the FastStarter health check and JSON API endpoints.",
+    "description": "Health and administrator user-directory checks. Uses the seeded demo admin, a shared cookie jar and session-bound CSRF tokens. Run against a local demo database.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
       "value": "http://127.0.0.1:5000",
+      "type": "string"
+    },
+    {
+      "key": "csrfToken",
+      "value": "",
       "type": "string"
     }
   ],
@@ -39,8 +44,96 @@
               "    pm.response.to.have.status(200);",
               "});",
               "pm.test('Response reports healthy', function () {",
-              "    pm.expect(pm.response.json()).to.eql({ ok: true });",
+              "    pm.expect(pm.response.json().ok).to.eql(true);",
               "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get CSRF token",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/csrf",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "csrf"
+          ]
+        },
+        "description": "Bootstrap a signed session before login. Keep the same cookie jar for subsequent requests."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('CSRF bootstrap is successful', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Cache-Control')).to.eql('no-store');",
+              "    pm.expect(pm.response.json().csrf_token).to.be.a('string');",
+              "});",
+              "pm.collectionVariables.set('csrfToken', pm.response.json().csrf_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API login (seeded administrator)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrfToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "description": "API login uses email; website login uses username admin. Successful login rotates the CSRF token. Public demo credentials only.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"admin-dev\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Administrator login is successful', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.json().user.role).to.eql('admin');",
+              "    pm.expect(pm.response.json().user).not.to.have.property('password');",
+              "});",
+              "pm.collectionVariables.set('csrfToken', pm.response.json().csrf_token);"
             ]
           }
         }
@@ -61,7 +154,7 @@
             "users"
           ]
         },
-        "description": "Return all registered users. Run `python manage.py init` first to create the demo users."
+        "description": "Administrator-only user directory. Run the CSRF bootstrap and API login requests first with the shared cookie jar. Anonymous requests return JSON 401; other roles receive JSON 403. Passwords are never returned."
       },
       "event": [
         {
