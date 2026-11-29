@@ -1,0 +1,56 @@
+{% macro icon(name) -%}
+<svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+  <use href="{{ url_for('static', path='img/icons.svg') }}#{{ name }}"></use>
+</svg>
+{%- endmacro %}
+
+{% macro logout() -%}
+<form method="post" action="{{ url_for('logout') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token(request) | e }}">
+  <button class="board-button secondary" type="submit">{{ icon('logout') }} Sign out</button>
+</form>
+{%- endmacro %}
+
+{% macro flashes() -%}
+{% for message in get_flashed_messages(request) %}
+<div class="system-message {{ 'error' if message.type in ('danger', 'error', 'warning') else 'success' }}" role="alert">
+  {{ icon('bell') }}
+  <div><strong>System Message</strong><p>{{ message.message | e }}</p></div>
+</div>
+{% endfor %}
+{%- endmacro %}
+
+{% macro board_feedback() -%}
+<div id="board-message" class="system-message board-message" hidden>
+  {{ icon('bell') }}
+  <div><strong>System Message</strong><p id="board-message-text"></p></div>
+  <button id="dismiss-board-message" class="icon-button" type="button" aria-label="Dismiss system message">{{ icon('close') }}</button>
+</div>
+<div id="board-announcement" class="visually-hidden" role="status" aria-atomic="true"></div>
+{%- endmacro %}
+
+{% macro nav_item(anchor, label, glyph, counter='') -%}
+<a href="#{{ anchor }}" class="workspace-link">{{ icon(glyph) }}<span>{{ label }}</span>{% if counter %}<span class="section-count" data-count="{{ counter }}" hidden aria-hidden="true"></span>{% endif %}</a>
+{%- endmacro %}
+
+{% macro section_heading(title, glyph, description='', heading_id='') -%}
+<div class="section-label">
+  <span class="section-icon">{{ icon(glyph) }}</span>
+  <div>
+    <h2{% if heading_id %} id="{{ heading_id }}"{% endif %}>{{ title }}</h2>
+    {% if description %}<p>{{ description }}</p>{% endif %}
+  </div>
+</div>
+{%- endmacro %}
+
+{% macro loading(text) -%}
+<p class="loading-state" role="status"><span class="spinner" aria-hidden="true"></span>{{ text }}</p>
+{%- endmacro %}
+
+{% macro job_search() -%}
+<div class="search-field">
+  <label class="visually-hidden" for="job-search">Search jobs</label>
+  {{ icon('search') }}
+  <input class="form-control" id="job-search" type="search" placeholder="Title, company or description">
+</div>
+{%- endmacro %}

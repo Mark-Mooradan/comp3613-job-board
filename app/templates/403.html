@@ -1,14 +1,10 @@
-{% extends "base.html" %}
+{% extends "access.html" %}
 {% block title %}Access denied · HireBoard{% endblock %}
-
-{% block content %}
-<div class="auth-shell">
-  <div class="auth-panel">
-    <div class="brand-wordmark">HireBoard</div>
-    <p class="auth-tagline">{{ detail | e }}</p>
-    <div class="d-grid">
-      <a class="btn btn-primary btn-lg" href="{{ url_for('index_view') }}">Return to home</a>
-    </div>
-  </div>
-</div>
+{% block access_variant %} access-denied{% endblock %}
+{% block access_icon %}{{ icon('shield') }}{% endblock %}
+{% block access_area %}System access / 403{% endblock %}
+{% block access_title %}Access denied{% endblock %}
+{% block access_intro %}{{ detail | e }}{% endblock %}
+{% block access_content %}
+<a class="board-button" href="{{ url_for('index_view') }}">Return to home</a>
 {% endblock %}

@@ -1,14 +1,8 @@
-{% extends "base.html" %}
+{% extends "access.html" %}
 {% block title %}Sign in required · HireBoard{% endblock %}
-
-{% block content %}
-<div class="auth-shell">
-  <div class="auth-panel">
-    <div class="brand-wordmark">HireBoard</div>
-    <p class="auth-tagline">Your session expired or you need to sign in.</p>
-    <div class="d-grid">
-      <a class="btn btn-primary btn-lg" href="{{ url_for('login_view') }}">Return to sign in</a>
-    </div>
-  </div>
-</div>
+{% block access_area %}System access / 401{% endblock %}
+{% block access_title %}Sign in required{% endblock %}
+{% block access_intro %}Your session expired or you need to sign in.{% endblock %}
+{% block access_content %}
+<a class="board-button" href="{{ url_for('login_view') }}">Return to sign in</a>
 {% endblock %}

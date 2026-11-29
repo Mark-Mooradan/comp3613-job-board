@@ -1,26 +1,17 @@
 {% extends "base.html" %}
+{% from "components.html" import flashes, logout with context %}
 
+{% block nav_actions %}
+<a class="nav-link" aria-current="page" href="{{ url_for('admin_home_view') if user.role == 'admin' else url_for('user_home_view') }}">Dashboard</a>
+{{ logout() }}
+{% endblock %}
+
+{% block main_class %}site-container workspace{% endblock %}
 {% block content %}
-<div class="app-shell">
-  <header class="app-topbar">
-    <a class="brand-wordmark" href="{{ url_for('index_view') }}">HireBoard<span class="brand-dot">.</span></a>
-    <nav class="app-topnav" aria-label="Main navigation">
-      <a class="is-active" href="{{ url_for('admin_home_view') if user.role == 'admin' else url_for('user_home_view') }}">Dashboard</a>
-      <button class="theme-toggle" type="button" data-theme-toggle>dark mode</button>
-      <span class="nav-user">{{ user.username | e }} · {{ user.role | e }}</span>
-      <form method="post" action="{{ url_for('logout') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token(request) | e }}">
-        <button class="nav-logout" type="submit">Sign out</button>
-      </form>
-    </nav>
-  </header>
-  <main class="app-main">
-    {% for message in get_flashed_messages(request) %}
-    <div class="alert alert-{{ message.type | e }}" role="alert">{{ message.message | e }}</div>
-    {% endfor %}
-    {% block subpage_content %}{% endblock %}
-  </main>
-  <footer class="app-footer">HireBoard · UWI job board project</footer>
-</div>
-{% block subpage_scripts %}{% endblock %}
+{{ flashes() }}
+{% block subpage_content %}{% endblock %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/app.js') }}" defer></script>
 {% endblock %}

@@ -1,43 +1,82 @@
 {% extends "base.html" %}
+{% from "components.html" import board_feedback, icon, job_search, loading, logout, section_heading with context %}
 {% block title %}HireBoard · Find your next opportunity{% endblock %}
 
+{% block nav_actions %}
+{% if user_logged_in %}
+<a class="nav-link" href="{{ app_home }}">Open dashboard</a>
+{{ logout() }}
+{% else %}
+{{ super() }}
+{% endif %}
+{% endblock %}
+
+{% block main_class %}landing-main{% endblock %}
 {% block content %}
-<div class="landing">
-  <header class="landing-nav">
-    <a class="brand-wordmark" href="{{ url_for('index_view') }}">HireBoard<span class="brand-dot">.</span></a>
-    <div class="landing-nav-actions">
-      <button class="theme-toggle" type="button" data-theme-toggle>dark mode</button>
+<section class="hero site-container" aria-labelledby="hero-title">
+  <div class="hero-copy">
+    <p class="eyebrow"><span class="signal-line"></span> The UWI job board</p>
+    <h1 id="hero-title">Your next<br> opportunity<br> <em>starts here.</em></h1>
+    <p class="hero-lead">Discover jobs, connect with employers and follow each stage of your application on HireBoard.</p>
+    <div class="button-row hero-actions">
+      <a class="board-button" href="#jobs">{{ icon('briefcase') }} Browse jobs</a>
       {% if user_logged_in %}
-      <a class="btn-landing btn-landing-ghost" href="{{ app_home }}">Open dashboard</a>
-      <a class="btn-landing btn-landing-ghost" href="{{ url_for('logout') }}">Sign out</a>
+      <a class="board-button secondary" href="{{ app_home }}">Open dashboard</a>
       {% else %}
-      <a class="btn-landing btn-landing-ghost" href="{{ url_for('login_view') }}">Sign in</a>
-      <a class="btn-landing btn-landing-primary" href="{{ url_for('register_view') }}">Create account</a>
+      <a class="board-button secondary" href="{{ url_for('register_view') }}">Create an account</a>
       {% endif %}
     </div>
-  </header>
-
-  <main class="landing-hero">
-    <div class="hero-copy">
-      <span class="eyebrow">THE UWI JOB BOARD</span>
-      <h1>Find your next opportunity<span class="brand-dot">.</span></h1>
-      <p class="landing-lead">Discover jobs, follow your applications and connect with employers — all in one place.</p>
-      <div class="landing-cta">
-        {% if user_logged_in %}
-        <a class="btn-landing btn-landing-primary" href="{{ app_home }}">Open dashboard</a>
-        {% else %}
-        <a class="btn-landing btn-landing-primary" href="{{ url_for('login_view') }}">Get started</a>
-        <a class="btn-landing btn-landing-ghost" href="{{ url_for('register_view') }}">Create account</a>
-        {% endif %}
-      </div>
+  </div>
+  <figure class="hero-visual" aria-labelledby="preview-title">
+    <figcaption class="visual-caption">
+      <span id="preview-title">{{ icon('path') }} Application tracker</span>
+      <span class="preview-label">Preview</span>
+    </figcaption>
+    <div class="projection">
+      <img src="{{ url_for('static', path='img/hologram.svg') }}" width="620" height="360" alt="">
     </div>
-    <aside class="hero-preview" aria-label="How HireBoard works">
-      <p class="eyebrow">FROM APPLICATION TO OFFER</p>
-      <div class="preview-step"><span>01</span><div><strong>Discover opportunities</strong><p>Browse published jobs and find your next role.</p></div></div>
-      <div class="preview-step"><span>02</span><div><strong>Submit your application</strong><p>Apply online or follow an external application link.</p></div></div>
-      <div class="preview-step"><span>03</span><div><strong>Track your progress</strong><p>View application status, history and notifications.</p></div></div>
-    </aside>
-  </main>
-  <footer class="landing-foot">HireBoard · University of the West Indies, St. Augustine · COMP 3613</footer>
+    <div class="hero-tracker">
+      <ol class="progress-track" role="list">
+        <li class="progress-step complete"><span class="stage-marker">{{ icon('check') }}</span><span>Submitted</span></li>
+        <li class="progress-step current" aria-current="step"><span class="stage-marker"></span><span>Reviewed</span></li>
+        <li class="progress-step future"><span class="stage-marker"></span><span>Shortlisted</span></li>
+        <li class="progress-step future"><span class="stage-marker"></span><span>Hired</span></li>
+      </ol>
+      <p class="progress-branch"><span class="branch-line" aria-hidden="true"></span> Reviewed or Shortlisted can lead to Rejected</p>
+    </div>
+  </figure>
+</section>
+
+<div class="site-container">
+  <section class="feature-strip" aria-label="What you can do on HireBoard">
+    <div class="feature">
+      <span class="section-icon">{{ icon('briefcase') }}</span>
+      <div><h2>Find opportunities</h2><p>Search published listings and see how to apply.</p></div>
+    </div>
+    <div class="feature">
+      <span class="section-icon">{{ icon('path') }}</span>
+      <div><h2>Track applications</h2><p>See current statuses and review past decisions.</p></div>
+    </div>
+    <div class="feature">
+      <span class="section-icon">{{ icon('bell') }}</span>
+      <div><h2>Get updates</h2><p>Receive alerts for new listings and status changes.</p></div>
+    </div>
+  </section>
+
+  <section class="board-section public-jobs" id="jobs" aria-labelledby="public-jobs-title">
+    <div id="board" data-role="public">
+      {{ board_feedback() }}
+      <div class="section-heading">
+        {{ section_heading('Browse jobs', 'briefcase', 'Explore current opportunities from HireBoard employers.', 'public-jobs-title') }}
+        {{ job_search() }}
+      </div>
+      <div id="job-list" class="card-grid">{{ loading('Loading jobs…') }}</div>
+      <noscript><p class="empty-state">Enable JavaScript to browse and search available jobs.</p></noscript>
+    </div>
+  </section>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/app.js') }}" defer></script>
 {% endblock %}
