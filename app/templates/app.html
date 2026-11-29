@@ -1,68 +1,133 @@
 {% extends "authenticated-base.html" %}
+{% from "components.html" import board_feedback, icon, job_search, loading, nav_item, section_heading with context %}
 {% block title %}Dashboard · HireBoard{% endblock %}
 
 {% block subpage_content %}
+{% set graduate = user.role == 'graduate' %}
+{% set employer = user.role == 'employer' %}
 <div id="board" data-user-id="{{ user.id }}" data-role="{{ user.role | e }}">
-  <section class="dashboard-heading">
-    <span class="eyebrow">{{ user.role | e }} dashboard</span>
-    <h1>Welcome, {{ user.username | e }}.</h1>
-    <p>Manage your opportunities and applications.</p>
+  <section class="dashboard-banner">
+    <div>
+      <p class="eyebrow"><span class="signal-line"></span> {{ 'Graduate dashboard' if graduate else 'Employer dashboard' if employer else 'Account dashboard' }}</p>
+      <h1>Welcome, {{ user.username | e }}.</h1>
+      <p>{{ 'Find jobs and track your applications.' if graduate else 'Manage listings and review applicants.' if employer else 'Browse published jobs while your account is being set up.' }}</p>
+    </div>
+    <div class="banner-symbol" aria-hidden="true">{{ icon('path' if graduate else 'layers' if employer else 'user') }}</div>
   </section>
-  <div id="board-message" role="status" aria-live="polite" hidden></div>
+  {{ board_feedback() }}
 
-  {% if user.role == "graduate" %}
-  <nav class="section-nav" aria-label="Dashboard sections">
-    <a href="#jobs">Find jobs</a><a href="#my-applications">My applications</a><a href="#notifications">Notifications</a>
-  </nav>
-  <section class="board-section" id="jobs">
-    <div class="section-heading"><div><h2>Find jobs</h2><p>Explore current published opportunities.</p></div><button class="board-button secondary" id="subscribe" type="button">Subscribe to job alerts</button></div>
-    <label class="form-label" for="job-search">Search jobs</label>
-    <input class="form-control search-input" id="job-search" type="search" placeholder="Search by title, company or description">
-    <div id="job-list" class="card-grid" aria-live="polite"></div>
-  </section>
-  <section class="board-section" id="my-applications">
-    <div class="section-heading"><div><h2>My applications</h2><p>Track status and review your application history.</p></div></div>
-    <div id="application-list" class="card-grid"></div>
-  </section>
-  <section class="board-section" id="notifications">
-    <div class="section-heading"><div><h2>Notifications</h2><p>Updates on new jobs and application changes.</p></div><button id="refresh-notifications" class="board-button secondary" type="button">Refresh</button></div>
-    <div id="notification-list" class="stack"></div>
-  </section>
+  <div class="workspace-layout">
+    <nav class="workspace-menu" aria-label="Dashboard sections">
+      <p class="menu-title">Workspace</p>
+      {% if graduate %}
+      {{ nav_item('jobs', 'Find jobs', 'briefcase') }}
+      {{ nav_item('my-applications', 'My applications', 'path', 'application-list') }}
+      {{ nav_item('notifications', 'Notifications', 'bell', 'notification-list') }}
+      {% elif employer %}
+      {{ nav_item('new-listing', 'Create listing', 'plus') }}
+      {{ nav_item('my-listings', 'My listings', 'layers', 'listing-list') }}
+      {{ nav_item('applicants', 'Applicants', 'users', 'applicant-list') }}
+      {% else %}
+      {{ nav_item('account-setup', 'Account setup', 'user') }}
+      {{ nav_item('jobs', 'Published jobs', 'briefcase') }}
+      {% endif %}
+    </nav>
+    <div class="workspace-content">
+      {% if graduate %}
+      <section class="board-section" id="jobs" aria-labelledby="jobs-title">
+        <div class="section-heading">
+          {{ section_heading('Find jobs', 'briefcase', 'Explore current published opportunities.', 'jobs-title') }}
+          <button class="board-button secondary" id="subscribe" type="button">{{ icon('bell') }} Subscribe to job alerts</button>
+        </div>
+        {{ job_search() }}
+        <div id="job-list" class="card-grid">{{ loading('Loading jobs…') }}</div>
+      </section>
+      <section class="board-section" id="my-applications" aria-labelledby="applications-title">
+        <div class="section-heading">
+          {{ section_heading('My applications', 'path', 'Follow each application and view recorded status changes.', 'applications-title') }}
+        </div>
+        <div id="application-list" class="stack">{{ loading('Loading applications…') }}</div>
+      </section>
+      <section class="board-section" id="notifications" aria-labelledby="notifications-title">
+        <div class="section-heading">
+          {{ section_heading('System messages', 'bell', 'Job alerts and application updates, newest first.', 'notifications-title') }}
+          <button id="refresh-notifications" class="board-button secondary" type="button">Refresh</button>
+        </div>
+        <div id="notification-list" class="notification-feed">{{ loading('Loading notifications…') }}</div>
+      </section>
 
-  {% elif user.role == "employer" %}
-  <nav class="section-nav" aria-label="Dashboard sections"><a href="#new-listing">Create listing</a><a href="#my-listings">My listings</a><a href="#applicants">Applicants</a></nav>
-  <section class="board-section" id="new-listing">
-    <div class="section-heading"><div><h2 id="listing-heading">Create a job listing</h2><p>New listings are sent to an administrator for approval.</p></div></div>
-    <form id="listing-form" class="board-card form-grid">
-      <div><label class="form-label" for="job-title">Job title</label><input class="form-control" id="job-title" name="title" required></div>
-      <div><label class="form-label" for="company">Company</label><input class="form-control" id="company" name="company" required></div>
-      <div class="full-width"><label class="form-label" for="description">Description</label><textarea class="form-control" id="description" name="description" rows="4" required></textarea></div>
-      <div><label class="form-label" for="apply-mode">Application method</label><select class="form-select" id="apply-mode" name="apply_mode"><option value="collect">Apply on HireBoard</option><option value="external">External application</option></select></div>
-      <div><label class="form-label" for="deadline">Deadline</label><input class="form-control" id="deadline" name="deadline" type="date" required></div>
-      <div class="full-width" id="external-field" hidden><label class="form-label" for="external-url">External application URL</label><input class="form-control" id="external-url" name="external_url" type="url"></div>
-      <div class="full-width button-row"><button class="board-button" type="submit" id="listing-submit">Submit for approval</button><button class="board-button secondary" id="cancel-edit" type="button" hidden>Cancel edit</button></div>
-    </form>
-  </section>
-  <section class="board-section" id="my-listings">
-    <div class="section-heading"><div><h2>My listings</h2><p>Manage your jobs and review applicants.</p></div></div>
-    <div id="listing-list" class="card-grid"></div>
-  </section>
-  <section class="board-section" id="applicants">
-    <div class="section-heading"><div><h2>Applicants</h2><p id="applicant-heading">Choose a listing to review its applicants.</p></div></div>
-    <div id="applicant-list" class="card-grid"></div>
-  </section>
-  {% else %}
-  <section class="board-section">
-    <h2>Account setup</h2>
-    <p>Your account does not yet have a graduate or employer role. Contact the administrator to confirm your account details.</p>
-  </section>
-  <section class="board-section" id="jobs">
-    <h2>Published jobs</h2><div id="job-list" class="card-grid"></div>
-  </section>
-  {% endif %}
+      {% elif employer %}
+      <section class="board-section" id="new-listing" aria-labelledby="listing-heading">
+        <div class="section-heading">
+          {{ section_heading('Create a job listing', 'plus', 'An administrator reviews new listings before publication.', 'listing-heading') }}
+        </div>
+        <form id="listing-form" class="board-card form-grid">
+          <div class="form-field">
+            <label class="form-label" for="job-title">Job title</label>
+            <input class="form-control" id="job-title" name="title" required>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="company">Company</label>
+            <input class="form-control" id="company" name="company" required>
+          </div>
+          <div class="form-field full-width">
+            <label class="form-label" for="description">Description</label>
+            <textarea class="form-control" id="description" name="description" rows="4" required></textarea>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="apply-mode">Application method</label>
+            <select class="form-select" id="apply-mode" name="apply_mode">
+              <option value="collect">Apply on HireBoard</option>
+              <option value="external">External application</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="deadline">Deadline</label>
+            <input class="form-control" id="deadline" name="deadline" type="date" required>
+          </div>
+          <div class="form-field full-width" id="external-field" hidden>
+            <label class="form-label" for="external-url">External application URL</label>
+            <input class="form-control" id="external-url" name="external_url" type="url">
+          </div>
+          <div class="full-width button-row">
+            <button class="board-button" type="submit" id="listing-submit">Submit for approval</button>
+            <button class="board-button secondary" id="cancel-edit" type="button" hidden>Cancel edit</button>
+          </div>
+        </form>
+      </section>
+      <section class="board-section" id="my-listings" aria-labelledby="listings-title">
+        <div class="section-heading">
+          {{ section_heading('My listings', 'layers', 'Manage your jobs and review applicants.', 'listings-title') }}
+        </div>
+        <div id="listing-list" class="card-grid">{{ loading('Loading listings…') }}</div>
+      </section>
+      <section class="board-section" id="applicants" aria-labelledby="applicants-title">
+        <div class="section-heading">
+          {{ section_heading('Applicants', 'users', '', 'applicants-title') }}
+        </div>
+        <div id="applicant-context" class="section-context empty-state">
+          {{ icon('layers') }}
+          <p id="applicant-heading" tabindex="-1">Choose a listing to review its applicants.</p>
+        </div>
+        <div id="applicant-list" class="stack"></div>
+      </section>
+
+      {% else %}
+      <section class="board-section" id="account-setup" aria-labelledby="account-setup-title">
+        <div class="section-heading">
+          {{ section_heading('Account setup', 'user', '', 'account-setup-title') }}
+        </div>
+        <p class="empty-state">Your account is awaiting role assignment. Contact an administrator to confirm your account details.</p>
+      </section>
+      <section class="board-section" id="jobs" aria-labelledby="published-jobs-title">
+        <div class="section-heading">
+          {{ section_heading('Published jobs', 'briefcase', '', 'published-jobs-title') }}
+          {{ job_search() }}
+        </div>
+        <div id="job-list" class="card-grid">{{ loading('Loading jobs…') }}</div>
+      </section>
+      {% endif %}
+    </div>
+  </div>
 </div>
-{% endblock %}
-
-{% block subpage_scripts %}
-<script src="{{ url_for('static', path='js/app.js') }}" defer></script>
 {% endblock %}

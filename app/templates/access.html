@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "components.html" import icon with context %}
+
+{% block main_class %}site-container access-main{% endblock %}
+{% block content %}
+<div class="access-layout{% block access_variant %}{% endblock %}">
+  <div class="access-visual" aria-hidden="true">
+    <img src="{{ url_for('static', path='img/hologram.svg') }}" width="620" height="360" alt="">
+  </div>
+  <section class="access-panel" aria-labelledby="access-title">
+    <div class="access-heading">
+      <span class="section-icon">{% block access_icon %}{{ icon('key') }}{% endblock %}</span>
+      <p class="eyebrow">{% block access_area %}System access{% endblock %}</p>
+      <h1 id="access-title">{% block access_title %}{% endblock %}</h1>
+      <p>{% block access_intro %}{% endblock %}</p>
+    </div>
+    {% block access_content %}{% endblock %}
+  </section>
+</div>
+{% endblock %}

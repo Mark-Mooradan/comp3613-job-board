@@ -1,30 +1,47 @@
 {% extends "authenticated-base.html" %}
+{% from "components.html" import board_feedback, icon, loading, nav_item, section_heading with context %}
 {% block title %}Administration · HireBoard{% endblock %}
 
 {% block subpage_content %}
 <div id="board" data-user-id="{{ user.id }}" data-role="{{ user.role | e }}">
-  <section class="dashboard-heading">
-    <span class="eyebrow">administrator dashboard</span>
-    <h1>Manage the job board.</h1>
-    <p>Review employer listings and publish approved opportunities.</p>
+  <section class="dashboard-banner">
+    <div>
+      <p class="eyebrow"><span class="signal-line"></span> Administrator dashboard</p>
+      <h1>System Administration</h1>
+      <p>Review listings, manage account access and export applicant packages.</p>
+    </div>
+    <div class="banner-symbol" aria-hidden="true">{{ icon('shield') }}</div>
   </section>
-  <div id="board-message" role="status" aria-live="polite" hidden></div>
-  <nav class="section-nav" aria-label="Dashboard sections"><a href="#pending">Pending review</a><a href="#published">Published jobs</a><a href="#account-roles">Account roles</a></nav>
-  <section class="board-section" id="pending">
-    <div class="section-heading"><div><h2>Pending listings</h2><p>Approve or reject listings submitted by employers.</p></div><button id="refresh-admin" class="board-button secondary" type="button">Refresh</button></div>
-    <div id="pending-list" class="card-grid"></div>
-  </section>
-  <section class="board-section" id="published">
-    <div class="section-heading"><div><h2>Published jobs</h2><p>View live listings and export applicant packages for forwarding.</p></div></div>
-    <div id="published-list" class="card-grid"></div>
-  </section>
-  <section class="board-section" id="account-roles">
-    <div class="section-heading"><div><h2>Assign account roles</h2><p>Verify each user's details before assigning access. Only DCIT graduates can apply and subscribe to alerts. Assigned roles cannot be changed here.</p></div></div>
-    <div id="unassigned-list" class="card-grid"></div>
-  </section>
-</div>
-{% endblock %}
+  {{ board_feedback() }}
 
-{% block subpage_scripts %}
-<script src="{{ url_for('static', path='js/app.js') }}" defer></script>
+  <div class="workspace-layout">
+    <nav class="workspace-menu" aria-label="Dashboard sections">
+      <p class="menu-title">Workspace</p>
+      {{ nav_item('pending', 'Pending review', 'clock', 'pending-list') }}
+      {{ nav_item('published', 'Published jobs', 'briefcase', 'published-list') }}
+      {{ nav_item('account-roles', 'Account roles', 'users', 'unassigned-list') }}
+    </nav>
+    <div class="workspace-content">
+      <section class="board-section" id="pending" aria-labelledby="pending-title">
+        <div class="section-heading">
+          {{ section_heading('Pending listings', 'clock', 'Approve or reject listings submitted by employers.', 'pending-title') }}
+          <button id="refresh-admin" class="board-button secondary" type="button">Refresh</button>
+        </div>
+        <div id="pending-list" class="card-grid">{{ loading('Loading pending listings…') }}</div>
+      </section>
+      <section class="board-section" id="published" aria-labelledby="admin-published-title">
+        <div class="section-heading">
+          {{ section_heading('Published jobs', 'briefcase', 'View live listings and export applicant packages.', 'admin-published-title') }}
+        </div>
+        <div id="published-list" class="card-grid">{{ loading('Loading published jobs…') }}</div>
+      </section>
+      <section class="board-section" id="account-roles" aria-labelledby="roles-title">
+        <div class="section-heading">
+          {{ section_heading('Assign account roles', 'users', "Verify each user's details before assigning access. Only DCIT graduates can apply and subscribe to job alerts. Role assignment is one-time.", 'roles-title') }}
+        </div>
+        <div id="unassigned-list" class="card-grid">{{ loading('Loading accounts…') }}</div>
+      </section>
+    </div>
+  </div>
+</div>
 {% endblock %}
