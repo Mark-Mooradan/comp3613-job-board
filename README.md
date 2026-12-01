@@ -1,10 +1,17 @@
-# COMP 3613 Job Board (Phase 2 starter)
+# COMP 3613 Job Board - HireBoard
 
-Flawed baseline **0.2.0** built on [uwidcit/faststart](https://github.com/uwidcit/faststart) (`96ccfce`).
+HireBoard is a job board developed by the NullPointers group using the FastStart starter.
 
-FastStart provides the SSR shell, JWT cookie auth, SQLModel, `manage.py`, and Render/Docker wiring. The job-board scenario adds domain models/services and a JSON API under `/api` (see `/docs`).
+Graduates can browse and apply for jobs, employers can manage listings and applications, and admins can approve listings and assign account roles.
 
+## Live Website
+
+https://job-board-oubq.onrender.com
+
+The website is hosted on Render using a PostgreSQL database. It may take longer to load after being inactive for a while.
 ## Quick start
+
+Python 3.12 is recommended for this project.
 
 ```text
 python -m venv .venv
@@ -12,12 +19,24 @@ python -m venv .venv
 # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env   # Windows: Copy-Item .env.example .env
-python manage.py init
+python manage.py init --no-drop
 python manage.py run
 ```
 
+Use `--no-drop` to keep existing database data.
+
 Open http://127.0.0.1:5000 — SSR auth shell; scenario JSON under `/api` and OpenAPI at `/docs`.
 
+## Deployment
+
+The application was deployed on Render using the render.yaml file.
+
+- Connected the GitHub repository to Render.
+- Created a Blueprint using the main branch.
+- Deployed the web service and PostgreSQL database.
+- Configured the database connection using DATABASE_URI.
+
+Render automatically redeploys the website when changes are merged into main if auto-deploy is enabled.
 ## Website and API login
 
 The website's `/login` form uses **username and password**. The JSON API's
